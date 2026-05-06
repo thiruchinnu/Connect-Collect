@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E8650A">
+<title>LocalLink + Fund Manager</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.app{width:100%;max-width:430px;height:100dvh;margin:0 auto;background:#F7F4EF;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* HOME HEADER */
+.home-hdr{background:linear-gradient(145deg,#C94F06,#E8650A,#F5900A);padding:env(safe-area-inset-top,14px) 18px 28px;flex-shrink:0;position:relative;overflow:hidden}
+.home-hdr::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);top:-50px;right:-50px;pointer-events:none}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px}
+.loc{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.loc-dot{width:7px;height:7px;background:#FFD87A;border-radius:50%}
+.loc-txt{font-size:11px;color:rgba(255,255,255,.85);font-weight:700}
+.greeting{font-size:22px;font-weight:900;color:#fff;line-height:1.2}
+.greeting em{color:#FFD87A;font-style:normal}
+.sub-g{font-size:12px;color:rgba(255,255,255,.72);margin-top:3px;font-weight:600}
+.notif{width:40px;height:40px;background:rgba(255,255,255,.2);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer}
+.srch{background:#fff;border-radius:14px;display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer;position:relative;z-index:1;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.srch-ph{font-size:13px;color:#BBB;font-weight:600;flex:1}
+.promo{margin:15px 15px 0;background:linear-gradient(135deg,#0F6E56,#1D9E75);border-radius:18px;padding:15px 16px;display:flex;justify-content:space-between;align-items:center}
+.promo-t{color:#fff;font-size:14px;font-weight:900}
+.promo-s{color:rgba(255,255,255,.78);font-size:11px;margin-top:2px;font-weight:600}
+.promo-b{background:#FFD87A;color:#0F6E56;border-radius:11px;padding:7px 13px;font-size:14px;font-weight:900}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:0 15px;margin:18px 0 10px}
+.sec-t{font-size:16px;font-weight:800;color:#1A1A2E}
+.see-all{font-size:12px;color:#E8650A;font-weight:800;cursor:pointer;border:none;background:none;font-family:inherit}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:0 15px}
+.ci{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.ci:active{opacity:.7}
+.ci-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ci-lbl{font-size:10px;font-weight:800;color:#666;text-align:center;line-height:1.3}
+.pl{display:flex;flex-direction:column;gap:9px;padding:0 15px}
+.pc{background:#fff;border-radius:17px;padding:13px;display:flex;gap:11px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:pointer;border:.5px solid rgba(0,0,0,.04)}
+.pc:active{transform:scale(.98)}
+.pav{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.pn{font-weight:800;font-size:14px;color:#1A1A2E}
+.ps{font-size:11px;color:#E8650A;font-weight:700;margin-top:1px}
+.pm{display:flex;gap:6px;margin-top:5px;align-items:center}
+.adot{width:7px;height:7px;border-radius:50%;background:#2ECC71;flex-shrink:0}
+.rt{font-size:11px;color:#F5900A;font-weight:800}
+.ds{font-size:11px;color:#999;font-weight:700}
+.bk-btn{background:#E8650A;color:#fff;border-radius:10px;padding:8px 13px;font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;flex-shrink:0}
+.sh{background:#fff;padding:13px 15px;display:flex;align-items:center;gap:11px;box-shadow:0 1px 8px rgba(0,0,0,.06);flex-shrink:0}
+.bk2{width:37px;height:37px;border-radius:11px;background:#F7F4EF;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;border:none;flex-shrink:0}
+.sh-t{font-size:17px;font-weight:800;color:#1A1A2E}
+.sh-s{font-size:11px;color:#999;font-weight:700}
+.acg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:13px}
+.acc{background:#fff;border-radius:15px;padding:15px 7px 11px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 9px rgba(0,0,0,.06);cursor:pointer;border:.5px solid rgba(0,0,0,.04)}
+.acc:active{transform:scale(.95)}
+.aci{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px}
+.acn{font-size:10px;font-weight:800;color:#555;text-align:center;line-height:1.3}
+.acc-cnt{font-size:9px;font-weight:700;color:#E8650A}
+.bh{background:linear-gradient(145deg,#C94F06,#E8650A);padding:env(safe-area-inset-top,12px) 15px 42px;flex-shrink:0}
+.bh-row{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.bh .bk2{background:rgba(255,255,255,.2);color:#fff}
+.bh-lbl{color:#fff;font-size:13px;font-weight:800;opacity:.9}
+.prfc{background:#fff;border-radius:22px;margin:-28px 13px 0;padding:17px;box-shadow:0 8px 30px rgba(0,0,0,.12);position:relative;z-index:1}
+.bar-row{display:flex;gap:13px;align-items:center;margin-bottom:13px}
+.ba{width:66px;height:66px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.bn{font-size:19px;font-weight:900;color:#1A1A2E}
+.bsk{font-size:13px;color:#E8650A;font-weight:700;margin-top:2px}
+.bm{display:flex;gap:9px;margin-top:4px}
+.bm span{font-size:11px;color:#999;font-weight:700}
+.sr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:11px 0}
+.sb{background:#F7F4EF;border-radius:13px;padding:11px 7px;text-align:center}
+.sn{font-size:17px;font-weight:900;color:#E8650A}
+.sl{font-size:9px;color:#999;font-weight:700;margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.ctb{background:#F7F4EF;border-radius:13px;padding:13px;margin-bottom:12px}
+.ctl{font-size:10px;font-weight:800;color:#999;margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px}
+.ctp{font-size:14px;font-weight:800;color:#1A1A2E;margin-bottom:5px}
+.ctw{font-size:12px;font-weight:700;color:#2ECC71}
+.rvc{background:#fff;border-radius:17px;margin:11px 13px;padding:15px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.rvt{font-size:10px;font-weight:800;color:#999;margin-bottom:11px;text-transform:uppercase;letter-spacing:.5px}
+.rvi{display:flex;gap:9px;align-items:flex-start;margin-bottom:11px}
+.rvi:last-child{margin-bottom:0}
+.rva{width:37px;height:37px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.rvn{font-size:12px;font-weight:800;color:#1A1A2E}
+.rvs{color:#F5900A;font-size:11px}
+.rvx{font-size:11px;color:#888;margin-top:2px;font-weight:600;line-height:1.4}
+.bta{padding:11px 15px env(safe-area-inset-bottom,22px);background:#fff;box-shadow:0 -4px 18px rgba(0,0,0,.08);display:flex;gap:10px;flex-shrink:0}
+.wab{flex:1;background:transparent;color:#2ECC71;border:2px solid #2ECC71;border-radius:13px;padding:13px 9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px}
+.cab{flex:1;background:#E8650A;color:#fff;border:none;border-radius:13px;padding:13px 9px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px}
+
+/* BOTTOM NAV */
+.bn-bar{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:.5px solid rgba(0,0,0,.08);display:flex;padding:9px 0 env(safe-area-inset-bottom,14px);z-index:100;box-shadow:0 -3px 16px rgba(0,0,0,.06)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:3px 0}
+.ni-ic{font-size:20px}
+.ni-lb{font-size:9px;font-weight:800;color:#BBB}
+.ni.on .ni-lb{color:#E8650A}
+.ni-dot{width:4px;height:4px;background:#E8650A;border-radius:50%;display:none}
+.ni.on .ni-dot{display:block}
+
+/* ADMIN */
+.adm-hdr{background:linear-gradient(135deg,#1A1A2E,#2D2D5E);padding:env(safe-area-inset-top,14px) 16px 14px;flex-shrink:0}
+.adm-title{color:#FFD87A;font-size:18px;font-weight:900}
+.adm-sub{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;margin-top:2px}
+.adm-tabs{display:flex;background:#fff;border-bottom:1.5px solid #EEE;flex-shrink:0;overflow-x:auto}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tab{padding:11px 12px;font-size:12px;font-weight:800;color:#999;border:none;background:transparent;font-family:inherit;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;flex-shrink:0}
+.adm-tab.on{color:#E8650A;border-bottom-color:#E8650A}
+.adm-body{flex:1;overflow-y:auto;padding:14px}
+.adm-body::-webkit-scrollbar{display:none}
+.form-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.form-title{font-size:14px;font-weight:800;color:#1A1A2E;margin-bottom:13px}
+.form-row{margin-bottom:11px}
+.form-label{font-size:11px;font-weight:800;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;display:block}
+.form-input{width:100%;padding:11px 13px;border:1.5px solid #EEE;border-radius:11px;font-size:14px;font-weight:600;font-family:inherit;color:#1A1A2E;background:#FAFAFA;outline:none}
+.form-input:focus{border-color:#E8650A;background:#fff}
+.form-select{width:100%;padding:11px 13px;border:1.5px solid #EEE;border-radius:11px;font-size:14px;font-weight:600;font-family:inherit;color:#1A1A2E;background:#FAFAFA;outline:none}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:6px}
+.emoji-opt{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;background:#F7F4EF;border:2px solid transparent}
+.emoji-opt.sel{border-color:#E8650A;background:#FFF0E6}
+.btn-primary{width:100%;background:#E8650A;color:#fff;border:none;border-radius:13px;padding:13px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:5px}
+.btn-green{width:100%;background:#1D9E75;color:#fff;border:none;border-radius:13px;padding:13px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:5px}
+.btn-blue{width:100%;background:#185FA5;color:#fff;border:none;border-radius:13px;padding:13px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:5px}
+.adm-prov{background:#fff;border-radius:14px;padding:13px;margin-bottom:9px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.adm-pav{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.adm-actions{display:flex;gap:5px}
+.edit-btn{width:32px;height:32px;border-radius:9px;background:#EEF4FF;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.del-btn{width:32px;height:32px;border-radius:9px;background:#FFF0F0;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.qb-row{display:flex;gap:5px;margin-top:7px}
+.qb-wa{flex:1;background:#E8FFF2;color:#1D9E75;border:1.5px solid #1D9E75;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;text-align:center}
+.qb-call{flex:1;background:#FFF3EE;color:#E8650A;border:1.5px solid #E8650A;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;text-align:center}
+.empty{text-align:center;padding:36px 20px;color:#BBB}
+.empty-icon{font-size:44px;margin-bottom:10px}
+.empty-t{font-size:14px;font-weight:800;color:#999;margin-bottom:4px}
+.empty-s{font-size:12px;font-weight:600}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A2E;color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:700;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:92%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#F7F4EF;border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:90dvh;overflow-y:auto;padding:20px 16px env(safe-area-inset-bottom,28px)}
+.modal::-webkit-scrollbar{display:none}
+.modal-handle{width:40px;height:4px;background:#DDD;border-radius:99px;margin:0 auto 16px}
+.modal-title{font-size:17px;font-weight:800;color:#1A1A2E;margin-bottom:14px}
+.star-row{display:flex;gap:8px;margin-top:6px}
+.star-inp{font-size:26px;cursor:pointer;opacity:.3}
+.star-inp.on{opacity:1}
+
+/* ADMIN LOGIN */
+.login-screen{position:absolute;inset:0;background:linear-gradient(160deg,#1A1A2E,#2D2D5E);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 28px}
+.login-screen.hidden{display:none}
+.login-logo{font-size:52px;margin-bottom:8px}
+.login-title{color:#FFD87A;font-size:24px;font-weight:900;margin-bottom:4px}
+.login-sub{color:rgba(255,255,255,.5);font-size:13px;font-weight:600;text-align:center;margin-bottom:28px}
+.pin-row{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.pin-dot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.15);transition:background .2s}
+.pin-dot.filled{background:#FFD87A}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:260px}
+.np-btn{height:58px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;border:none;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit}
+.np-btn:active{background:rgba(255,255,255,.25)}
+.np-enter{background:#E8650A}
+.login-err{color:#FF8A80;font-size:13px;font-weight:700;text-align:center;margin-top:12px;min-height:18px}
+
+/* ══════ FUND MANAGER STYLES ══════ */
+.fund-hdr{background:linear-gradient(145deg,#0B4D3B,#0F6E56,#1D9E75);padding:env(safe-area-inset-top,14px) 18px 28px;flex-shrink:0;position:relative;overflow:hidden}
+.fund-hdr::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06);top:-40px;right:-40px;pointer-events:none}
+.fund-hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.fund-title{font-size:22px;font-weight:900;color:#fff}
+.fund-title em{color:#FFD87A;font-style:normal}
+.fund-sub{font-size:12px;color:rgba(255,255,255,.7);margin-top:3px;font-weight:600}
+.fund-tabs{display:flex;background:#fff;border-bottom:1.5px solid #EEE;flex-shrink:0;overflow-x:auto}
+.fund-tabs::-webkit-scrollbar{display:none}
+.fund-tab{padding:11px 13px;font-size:12px;font-weight:800;color:#999;border:none;background:transparent;font-family:inherit;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;flex-shrink:0}
+.fund-tab.on{color:#0F6E56;border-bottom-color:#0F6E56}
+
+/* FUND OVERVIEW CARDS */
+.fund-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.fstat{background:#fff;border-radius:16px;padding:15px 13px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.fstat-num{font-size:24px;font-weight:900;line-height:1}
+.fstat-lbl{font-size:10px;font-weight:800;color:#999;margin-top:5px;text-transform:uppercase;letter-spacing:.3px}
+.fstat-sub{font-size:11px;font-weight:700;margin-top:3px}
+.fstat.green .fstat-num{color:#0F6E56}
+.fstat.green .fstat-sub{color:#1D9E75}
+.fstat.orange .fstat-num{color:#E8650A}
+.fstat.orange .fstat-sub{color:#F5900A}
+.fstat.blue .fstat-num{color:#185FA5}
+.fstat.blue .fstat-sub{color:#378ADD}
+.fstat.red .fstat-num{color:#C0392B}
+.fstat.red .fstat-sub{color:#E74C3C}
+
+/* MEMBER CARD */
+.mem-card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:11px;align-items:center}
+.mem-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0}
+.mem-name{font-size:14px;font-weight:800;color:#1A1A2E}
+.mem-phone{font-size:11px;color:#999;font-weight:700;margin-top:2px}
+.mem-status{display:flex;align-items:center;gap:5px;margin-top:4px}
+.paid-badge{background:#E8FFF2;color:#0F6E56;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800}
+.unpaid-badge{background:#FFF0F0;color:#C0392B;border-radius:7px;padding:3px 9px;font-size:11px;font-weight:800}
+.mem-actions{display:flex;flex-direction:column;gap:5px;margin-left:auto;flex-shrink:0}
+.pay-btn{background:#0F6E56;color:#fff;border:none;border-radius:9px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.unpay-btn{background:#FFF0F0;color:#C0392B;border:1.5px solid #E74C3C;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.remind-btn{background:#E8FFF2;color:#1D9E75;border:1.5px solid #1D9E75;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+
+/* MONTH SELECTOR */
+.month-sel{display:flex;gap:7px;padding:10px 14px;overflow-x:auto;flex-shrink:0}
+.month-sel::-webkit-scrollbar{display:none}
+.month-chip{padding:7px 14px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;border:1.5px solid #0F6E56;background:transparent;color:#0F6E56;font-family:inherit;flex-shrink:0}
+.month-chip.on{background:#0F6E56;color:#fff}
+
+/* EXPENSE CARD */
+.exp-card{background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:11px;align-items:center}
+.exp-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:#FFF0E6}
+.exp-name{font-size:14px;font-weight:800;color:#1A1A2E}
+.exp-cat{font-size:11px;color:#999;font-weight:700;margin-top:2px}
+.exp-date{font-size:10px;color:#BBB;font-weight:700;margin-top:2px}
+.exp-amt{font-size:16px;font-weight:900;color:#C0392B;flex-shrink:0}
+
+/* PROGRESS BAR */
+.prog-wrap{height:8px;background:#EEE;border-radius:99px;margin-top:6px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0F6E56,#1D9E75)}
+
+/* MONTH SUMMARY ROW */
+.month-row{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:7px;box-shadow:0 1px 6px rgba(0,0,0,.05);display:flex;align-items:center;gap:10px}
+.month-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.month-name{font-size:13px;font-weight:800;color:#1A1A2E;flex:1}
+.month-amt{font-size:13px;font-weight:900;color:#0F6E56}
+.month-cnt{font-size:11px;color:#999;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="home-hdr">
+      <div class="hdr-top">
+        <div>
+          <div class="loc"><div class="loc-dot"></div><span class="loc-txt">Indore, Madhya Pradesh</span></div>
+          <div class="greeting">Namasthe! <em>Meeru</em> 👋</div>
+          <div class="sub-g">Mee area lo emi kavali today?</div>
+        </div>
+        <div class="notif">🔔</div>
+      </div>
+      <div class="srch" onclick="go('s-cats')">
+        <span>🔍</span><span class="srch-ph">Service ni search cheyyandi...</span><span>⚙️</span>
+      </div>
+    </div>
+    <div class="scroll" style="padding-bottom:76px">
+      <div class="promo">
+        <div><div class="promo-t">Worker? Register Cheyandi!</div><div class="promo-s">1st month listing free</div></div>
+        <div class="promo-b">FREE</div>
+      </div>
+      <div class="sec"><span class="sec-t">Services</span><button class="see-all" onclick="go('s-cats')">Anni Chudandi →</button></div>
+      <div class="cg" id="home-cats"></div>
+      <div class="sec" style="margin-top:20px"><span class="sec-t">📍 Mee Daggara Unnaru</span></div>
+      <div class="pl" id="home-provs"></div>
+      <div style="height:12px"></div>
+    </div>
+  </div>
+
+  <!-- ALL CATEGORIES -->
+  <div class="screen" id="s-cats">
+    <div class="sh">
+      <button class="bk2" onclick="go('s-home')">←</button>
+      <div><div class="sh-t">Anni Services</div><div class="sh-s" id="cats-sub"></div></div>
+    </div>
+    <div class="scroll" style="padding-bottom:76px">
+      <div class="acg" id="all-cat-grid"></div>
+    </div>
+  </div>
+
+  <!-- CATEGORY DETAIL -->
+  <div class="screen" id="s-cat">
+    <div class="sh">
+      <button class="bk2" onclick="go('s-cats')">←</button>
+      <div><div class="sh-t" id="cat-title"></div><div class="sh-s" id="cat-sub"></div></div>
+    </div>
+    <div class="scroll" style="padding-bottom:76px">
+      <div class="pl" style="margin-top:13px" id="cat-plist"></div>
+      <div style="height:10px"></div>
+    </div>
+  </div>
+
+  <!-- PROVIDER PROFILE -->
+  <div class="screen" id="s-prov">
+    <div class="bh">
+      <div class="bh-row">
+        <button class="bk2" onclick="goBack()">←</button>
+        <span class="bh-lbl">Provider Profile</span>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="prfc">
+        <div class="bar-row">
+          <div class="ba" id="p-av"></div>
+          <div><div class="bn" id="p-nm"></div><div class="bsk" id="p-sk"></div>
+          <div class="bm"><span id="p-rt"></span><span id="p-ds"></span></div></div>
+        </div>
+        <div class="sr">
+          <div class="sb"><div class="sn" id="p-jb"></div><div class="sl">Jobs Done</div></div>
+          <div class="sb"><div class="sn" id="p-rt2"></div><div class="sl">Rating</div></div>
+          <div class="sb"><div class="sn" style="color:#2ECC71">●</div><div class="sl">Available</div></div>
+        </div>
+        <div class="ctb">
+          <div class="ctl">Contact Info</div>
+          <div class="ctp" id="p-ph"></div>
+          <div class="ctw">💬 WhatsApp Available</div>
+        </div>
+      </div>
+      <div class="rvc"><div class="rvt">Customer Reviews</div><div id="p-revs"></div></div>
+      <div style="height:10px"></div>
+    </div>
+    <div class="bta">
+      <button class="wab" id="wa-btn">💬 WhatsApp</button>
+      <button class="cab" id="ca-btn">📞 Call Now</button>
+    </div>
+  </div>
+
+  <!-- ══════ FUND MANAGER ══════ -->
+  <div class="screen" id="s-fund">
+    <!-- LOGIN OVERLAY -->
+    <div class="login-screen" id="fund-login">
+      <div class="login-logo">💰</div>
+      <div class="login-title">Fund Manager</div>
+      <div class="login-sub">Admin PIN enter cheyyandi</div>
+      <div class="pin-row" id="fund-pin-dots">
+        <div class="pin-dot" id="fpd0"></div>
+        <div class="pin-dot" id="fpd1"></div>
+        <div class="pin-dot" id="fpd2"></div>
+        <div class="pin-dot" id="fpd3"></div>
+      </div>
+      <div class="numpad">
+        <button class="np-btn" onclick="fPinKey('1')">1</button>
+        <button class="np-btn" onclick="fPinKey('2')">2</button>
+        <button class="np-btn" onclick="fPinKey('3')">3</button>
+        <button class="np-btn" onclick="fPinKey('4')">4</button>
+        <button class="np-btn" onclick="fPinKey('5')">5</button>
+        <button class="np-btn" onclick="fPinKey('6')">6</button>
+        <button class="np-btn" onclick="fPinKey('7')">7</button>
+        <button class="np-btn" onclick="fPinKey('8')">8</button>
+        <button class="np-btn" onclick="fPinKey('9')">9</button>
+        <button class="np-btn" onclick="fPinKey('clr')" style="font-size:13px;color:rgba(255,255,255,.5)">CLR</button>
+        <button class="np-btn" onclick="fPinKey('0')">0</button>
+        <button class="np-btn" onclick="fPinKey('del')" style="font-size:16px">⌫</button>
+      </div>
+      <div class="login-err" id="fund-pin-err"></div>
+    </div>
+
+    <div class="fund-hdr">
+      <div class="fund-hdr-top">
+        <div>
+          <div class="fund-title">💰 <em>Fund</em> Manager</div>
+          <div class="fund-sub" id="fund-group-name">Group Fund Tracker</div>
+        </div>
+        <button class="bk2" style="background:rgba(255,255,255,.2);color:#FFD87A" onclick="fundLogout()">🔒</button>
+      </div>
+      <!-- Quick stats in header -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px">
+        <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:9px;text-align:center">
+          <div style="color:#FFD87A;font-size:16px;font-weight:900" id="hdr-balance">₹0</div>
+          <div style="color:rgba(255,255,255,.7);font-size:9px;font-weight:700;margin-top:2px">BALANCE</div>
+        </div>
+        <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:9px;text-align:center">
+          <div style="color:#fff;font-size:16px;font-weight:900" id="hdr-paid">0</div>
+          <div style="color:rgba(255,255,255,.7);font-size:9px;font-weight:700;margin-top:2px">PAID</div>
+        </div>
+        <div style="background:rgba(255,255,255,.15);border-radius:12px;padding:9px;text-align:center">
+          <div style="color:#FFD87A;font-size:16px;font-weight:900" id="hdr-unpaid">0</div>
+          <div style="color:rgba(255,255,255,.7);font-size:9px;font-weight:700;margin-top:2px">UNPAID</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fund-tabs">
+      <button class="fund-tab on" onclick="showFundTab(0,this)">📊 Dashboard</button>
+      <button class="fund-tab" onclick="showFundTab(1,this)">👥 Members</button>
+      <button class="fund-tab" onclick="showFundTab(2,this)">💳 Payments</button>
+      <button class="fund-tab" onclick="showFundTab(3,this)">🧾 Expenses</button>
+      <button class="fund-tab" onclick="showFundTab(4,this)">⚙️ Settings</button>
+    </div>
+    <div class="adm-body" id="fund-body"></div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="screen" id="s-admin">
+    <div class="login-screen" id="admin-login">
+      <div class="login-logo">🔐</div>
+      <div class="login-title">Admin Access</div>
+      <div class="login-sub">PIN enter cheyyandi</div>
+      <div class="pin-row" id="pin-dots">
+        <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="numpad">
+        <button class="np-btn" onclick="pinKey('1')">1</button><button class="np-btn" onclick="pinKey('2')">2</button><button class="np-btn" onclick="pinKey('3')">3</button>
+        <button class="np-btn" onclick="pinKey('4')">4</button><button class="np-btn" onclick="pinKey('5')">5</button><button class="np-btn" onclick="pinKey('6')">6</button>
+        <button class="np-btn" onclick="pinKey('7')">7</button><button class="np-btn" onclick="pinKey('8')">8</button><button class="np-btn" onclick="pinKey('9')">9</button>
+        <button class="np-btn" onclick="pinKey('clr')" style="font-size:13px;color:rgba(255,255,255,.5)">CLR</button>
+        <button class="np-btn" onclick="pinKey('0')">0</button>
+        <button class="np-btn" onclick="pinKey('del')" style="font-size:16px">⌫</button>
+      </div>
+      <div class="login-err" id="pin-err"></div>
+    </div>
+    <div class="adm-hdr">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="adm-title">⚙️ Admin Panel</div><div class="adm-sub" id="admin-role-label">Super Admin</div></div>
+        <button class="bk2" style="background:rgba(255,255,255,.15);color:#FFD87A" onclick="adminLogout()">🔒 Lock</button>
+      </div>
+    </div>
+    <div class="adm-tabs">
+      <button class="adm-tab on" onclick="showAdmTab(0,this)">➕ Add</button>
+      <button class="adm-tab" onclick="showAdmTab(1,this)">👥 Providers</button>
+      <button class="adm-tab" onclick="showAdmTab(2,this)">📊 Analytics</button>
+      <button class="adm-tab" onclick="showAdmTab(3,this)">📂 Categories</button>
+      <button class="adm-tab" onclick="showAdmTab(4,this)">⚙️ Settings</button>
+    </div>
+    <div class="adm-body" id="adm-body"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bn-bar">
+    <div class="ni on" id="nav-home" onclick="go('s-home');setNav('nav-home')">
+      <span class="ni-ic">🏠</span><span class="ni-lb">Home</span><div class="ni-dot"></div>
+    </div>
+    <div class="ni" id="nav-explore" onclick="go('s-cats');setNav('nav-explore')">
+      <span class="ni-ic">🔍</span><span class="ni-lb">Explore</span><div class="ni-dot"></div>
+    </div>
+    <div class="ni" id="nav-fund" onclick="openFund();setNav('nav-fund')">
+      <span class="ni-ic">💰</span><span class="ni-lb">Fund</span><div class="ni-dot"></div>
+    </div>
+    <div class="ni" id="nav-admin" onclick="openAdmin();setNav('nav-admin')">
+      <span class="ni-ic">⚙️</span><span class="ni-lb">Admin</span><div class="ni-dot"></div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal"><div class="modal-handle"></div><div class="modal-title" id="modal-title">Edit</div><div id="modal-body"></div></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  LOCALLINK DATA
+// ══════════════════════════════════════════════════════
+const DEFAULT_CATS=[
+  {key:'health',title:'Lab / Nurse',emoji:'🏥',bg:'#FFF0E6'},
+  {key:'auto',title:'Auto Booking',emoji:'🛺',bg:'#E6F3FF'},
+  {key:'build',title:'Building Work',emoji:'🏗️',bg:'#E6FFEF'},
+  {key:'paint',title:'Painting',emoji:'🎨',bg:'#FFF5E6'},
+  {key:'theatre',title:'Theatre Staff',emoji:'🎭',bg:'#FFEEF6'},
+  {key:'bank',title:'Bank / Loan Help',emoji:'🏦',bg:'#E6F7FF'},
+  {key:'fruit',title:'Fruits Seller',emoji:'🍎',bg:'#EFFFEE'},
+  {key:'bike',title:'Bike / Battery',emoji:'🔋',bg:'#F0E6FF'},
+  {key:'net',title:'Internet Services',emoji:'📶',bg:'#E6FFF9'},
+  {key:'reg',title:'Registration Help',emoji:'📝',bg:'#FFFBE6'},
+  {key:'hotel',title:'Hotel / Stay',emoji:'🏨',bg:'#FFEEF6'},
+  {key:'car',title:'Car Rental',emoji:'🚗',bg:'#FFF0E6'},
+];
+const DEFAULT_PROVS=[
+  {id:'p1',name:'Priya Nurse',skill:'Home Visit Nurse',emoji:'🏥',cat:'health',phone:'9876543210',rating:4.8,dist:'0.5 km',jobs:89,reviews:[{n:'Sunita D.',e:'👩',r:5,t:'Chala bagga chesaru!'},{n:'Mohan R.',e:'👨',r:5,t:'Very professional!'}]},
+  {id:'p2',name:'Kishan Auto',skill:'Auto Driver',emoji:'🛺',cat:'auto',phone:'9876543212',rating:4.7,dist:'0.2 km',jobs:340,reviews:[{n:'Anil K.',e:'👨',r:5,t:'Always on time.'}]},
+  {id:'p3',name:'Gopal Painter',skill:'House Painting',emoji:'🎨',cat:'paint',phone:'9876543216',rating:4.9,dist:'0.6 km',jobs:145,reviews:[{n:'Pavan T.',e:'👨',r:5,t:'Perfect finish!'}]},
+  {id:'p4',name:'Raju Mechanic',skill:'Bike & Battery',emoji:'🔋',cat:'bike',phone:'9876543223',rating:4.9,dist:'0.3 km',jobs:120,reviews:[{n:'Sunita D.',e:'👩',r:5,t:'Chala bagga!'}]},
+  {id:'p5',name:'Mangal Fruits',skill:'Fresh Fruits',emoji:'🍎',cat:'fruit',phone:'9876543221',rating:4.8,dist:'0.3 km',jobs:500,reviews:[{n:'Usha R.',e:'👩',r:5,t:'Always fresh!'}]},
+];
+const EMOJIS=['🏥','🧪','🛺','🚗','🏍️','🏗️','🔨','🎨','🖌️','🎭','🏦','📄','🍎','🍇','🔋','⚡','📶','📝','🏨','🛏️','🔧','🧰','💡','📦','🌿','🥩','👗','💈','📸','🎓','🧹','🚿'];
+
+function getProvs(){try{const s=localStorage.getItem('ll_p');return s?JSON.parse(s):DEFAULT_PROVS;}catch(e){return DEFAULT_PROVS;}}
+function getCats(){try{const s=localStorage.getItem('ll_c');return s?JSON.parse(s):DEFAULT_CATS;}catch(e){return DEFAULT_CATS;}}
+function setProvs(a){localStorage.setItem('ll_p',JSON.stringify(a));PROVS=a;}
+function setCats(a){localStorage.setItem('ll_c',JSON.stringify(a));CATS=a;}
+function getAdminPins(){try{const s=localStorage.getItem('ll_pins');return s?JSON.parse(s):{super:'1234',admins:[]};}catch(e){return{super:'1234',admins:[]};}}
+function setAdminPins(p){localStorage.setItem('ll_pins',JSON.stringify(p));}
+
+let PROVS=getProvs(), CATS=getCats();
+
+// ══════════════════════════════════════════════════════
+//  FUND MANAGER DATA
+// ══════════════════════════════════════════════════════
+function getMembers(){try{return JSON.parse(localStorage.getItem('fm_members'))||[];}catch(e){return[];}}
+function setMembers(a){localStorage.setItem('fm_members',JSON.stringify(a));}
+function getPayments(){try{return JSON.parse(localStorage.getItem('fm_payments'))||[];}catch(e){return[];}}
+function setPayments(a){localStorage.setItem('fm_payments',JSON.stringify(a));}
+function getExpenses(){try{return JSON.parse(localStorage.getItem('fm_expenses'))||[];}catch(e){return[];}}
+function setExpenses(a){localStorage.setItem('fm_expenses',JSON.stringify(a));}
+function getFundSettings(){try{return JSON.parse(localStorage.getItem('fm_settings'))||{monthlyAmount:100,groupName:'Group Fund',fundPin:'1234'};}catch(e){return{monthlyAmount:100,groupName:'Group Fund',fundPin:'1234'};}}
+function setFundSettings(s){localStorage.setItem('fm_settings',JSON.stringify(s));}
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now=new Date();
+let curFundMonth=now.getMonth(), curFundYear=now.getFullYear();
+let isFundOpen=false, curFundTab=0;
+
+const EXPENSE_CATS=['Food & Catering','Venue & Hall','Decoration','Transport','Utilities','Maintenance','Emergency','Medical','Event','Other'];
+const AVATAR_COLORS=['#E8650A','#0F6E56','#185FA5','#8B2FC9','#C0392B','#D4AC0D','#1A8B6E','#E67E22','#2471A3','#7D3C98'];
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+let curCatKey=null, curAdmTab=0;
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='s-home')renderHome();
+  if(id==='s-cats')renderAllCats();
+}
+function goBack(){go(curCatKey?'s-cat':'s-home');}
+function setNav(id){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const el=document.getElementById(id);if(el)el.classList.add('on');
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function openModal(title,html){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('edit-modal').classList.add('show');
+}
+function closeModal(){document.getElementById('edit-modal').classList.remove('show');}
+function catDef(k){return CATS.find(c=>c.key===k)||{key:k,title:k,emoji:'❓',bg:'#F5F5F5'};}
+function uid(){return 'x'+Date.now()+Math.random().toString(36).slice(2,5);}
+function fmt(n){return '₹'+n.toLocaleString('en-IN');}
+
+// ══════════════════════════════════════════════════════
+//  LOCALLINK — HOME
+// ══════════════════════════════════════════════════════
+function renderHome(){
+  const catsWithP=CATS.filter(c=>PROVS.some(p=>p.cat===c.key));
+  document.getElementById('home-cats').innerHTML=catsWithP.slice(0,8).map(c=>
+    `<div class="ci" onclick="openCat('${c.key}')">
+      <div class="ci-icon" style="background:${c.bg}">${c.emoji}</div>
+      <span class="ci-lbl">${c.title}</span>
+    </div>`).join('');
+  const top=[...PROVS].sort((a,b)=>b.rating-a.rating).slice(0,5);
+  document.getElementById('home-provs').innerHTML=top.map(p=>provCardHTML(p)).join('');
+}
+function renderAllCats(){
+  document.getElementById('cats-sub').textContent=`${CATS.length} categories available`;
+  document.getElementById('all-cat-grid').innerHTML=CATS.map(c=>{
+    const cnt=PROVS.filter(p=>p.cat===c.key).length;
+    return`<div class="acc" onclick="openCat('${c.key}')">
+      <div class="aci" style="background:${c.bg}">${c.emoji}</div>
+      <div class="acn">${c.title}</div><div class="acc-cnt">${cnt} providers</div></div>`;
+  }).join('');
+}
+function openCat(key){
+  curCatKey=key;const c=catDef(key);
+  const provs=PROVS.filter(p=>p.cat===key);
+  document.getElementById('cat-title').textContent=c.title;
+  document.getElementById('cat-sub').textContent=`${provs.length} providers available`;
+  document.getElementById('cat-plist').innerHTML=provs.length
+    ?provs.map(p=>provCardHTML(p)).join('')
+    :`<div class="empty"><div class="empty-icon">${c.emoji}</div><div class="empty-t">Inka providers leeru</div></div>`;
+  go('s-cat');
+}
+function provCardHTML(p){
+  const c=catDef(p.cat);
+  return`<div class="pc" onclick="openProv('${p.id}')">
+    <div class="pav" style="background:${c.bg}">${p.emoji}</div>
+    <div style="flex:1;min-width:0"><div class="pn">${p.name}</div><div class="ps">${p.skill}</div>
+    <div class="pm"><div class="adot"></div><span class="rt">★ ${p.rating}</span><span class="ds">${p.dist}</span></div></div>
+    <button class="bk-btn">Book</button></div>`;
+}
+function openProv(id){
+  const p=PROVS.find(x=>x.id===id);if(!p)return;
+  const c=catDef(p.cat);
+  document.getElementById('p-av').style.background=c.bg;
+  document.getElementById('p-av').textContent=p.emoji;
+  document.getElementById('p-nm').textContent=p.name;
+  document.getElementById('p-sk').textContent=p.skill;
+  document.getElementById('p-rt').textContent=`★ ${p.rating}`;
+  document.getElementById('p-ds').textContent=p.dist;
+  document.getElementById('p-jb').textContent=`${p.jobs}+`;
+  document.getElementById('p-rt2').textContent=p.rating;
+  document.getElementById('p-ph').textContent=`📞 +91 ${p.phone}`;
+  document.getElementById('p-revs').innerHTML=(p.reviews||[]).map(r=>
+    `<div class="rvi"><div class="rva" style="background:${c.bg}">${r.e}</div>
+    <div><div class="rvn">${r.n} <span class="rvs">${'★'.repeat(r.r)}</span></div>
+    <div class="rvx">${r.t}</div></div></div>`).join('') ||
+    '<div style="color:#CCC;font-size:12px;text-align:center;padding:8px">Inka reviews leeru</div>';
+  document.getElementById('wa-btn').onclick=()=>{
+    const msg=encodeURIComponent(`Namasthe! LocalLink nundi contact chestaanu.\nService: ${p.skill}\nAvailable ga unnara?`);
+    window.open(`https://wa.me/91${p.phone.replace(/\D/g,'')}?text=${msg}`,'_blank');
+  };
+  document.getElementById('ca-btn').onclick=()=>{window.location.href=`tel:+91${p.phone.replace(/\D/g,'')}`};
+  go('s-prov');
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN PIN
+// ══════════════════════════════════════════════════════
+let pinBuffer='', isAdminOpen=false;
+function openAdmin(){
+  go('s-admin');setNav('nav-admin');
+  if(!isAdminOpen){document.getElementById('admin-login').classList.remove('hidden');pinBuffer='';updatePinDots();}
+  else renderAdminTab();
+}
+function pinKey(k){
+  if(k==='del')pinBuffer=pinBuffer.slice(0,-1);
+  else if(k==='clr')pinBuffer='';
+  else if(pinBuffer.length<4)pinBuffer+=k;
+  updatePinDots();
+  if(pinBuffer.length===4)setTimeout(checkPin,150);
+}
+function updatePinDots(){
+  for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pin-dot'+(i<pinBuffer.length?' filled':'');}
+}
+function checkPin(){
+  const pins=getAdminPins();
+  if(pinBuffer===pins.super||pins.admins.some(a=>a.pin===pinBuffer)){
+    isAdminOpen=true;document.getElementById('admin-login').classList.add('hidden');renderAdminTab();
+  }else{
+    document.getElementById('pin-err').textContent='❌ Wrong PIN';
+    pinBuffer='';updatePinDots();
+    setTimeout(()=>{const e=document.getElementById('pin-err');if(e)e.textContent='';},2000);
+  }
+}
+function adminLogout(){isAdminOpen=false;pinBuffer='';document.getElementById('admin-login').classList.remove('hidden');updatePinDots();go('s-home');setNav('nav-home');}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN TABS
+// ══════════════════════════════════════════════════════
+function showAdmTab(idx,el){
+  curAdmTab=idx;
+  document.querySelectorAll('.adm-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderAdminTab();
+}
+function renderAdminTab(){
+  if(curAdmTab===0)renderAddProvForm();
+  else if(curAdmTab===1)renderProvList();
+  else if(curAdmTab===2)renderAdmAnalytics();
+  else if(curAdmTab===3)renderCatAdmin();
+  else renderAdmSettings();
+}
+
+let selEmoji='🔧',newRating=4;
+function renderAddProvForm(){
+  selEmoji='🔧';newRating=4;
+  document.getElementById('adm-body').innerHTML=`
+    <div class="form-card">
+      <div class="form-title">👤 Kotha Provider Add Cheyyandi</div>
+      <div class="form-row"><label class="form-label">Emoji</label>
+        <div class="emoji-grid" id="eg">${EMOJIS.map(e=>`<div class="emoji-opt${e===selEmoji?' sel':''}" onclick="pickEmoji('${e}',this)">${e}</div>`).join('')}</div></div>
+      <div class="form-row"><label class="form-label">Name *</label><input class="form-input" id="f-name" placeholder="Raju Mechanic"/></div>
+      <div class="form-row"><label class="form-label">Skill *</label><input class="form-input" id="f-skill" placeholder="Bike & Battery Expert"/></div>
+      <div class="form-row"><label class="form-label">Phone *</label><input class="form-input" id="f-phone" type="tel" placeholder="9876543210" maxlength="10"/></div>
+      <div class="form-row"><label class="form-label">Category</label>
+        <select class="form-select" id="f-cat">${CATS.map(c=>`<option value="${c.key}">${c.emoji} ${c.title}</option>`).join('')}</select></div>
+      <div class="form-row"><label class="form-label">Distance</label><input class="form-input" id="f-dist" placeholder="0.5 km"/></div>
+      <div class="form-row"><label class="form-label">Jobs Done</label><input class="form-input" id="f-jobs" type="number" placeholder="0"/></div>
+      <div class="form-row"><label class="form-label">Rating</label>
+        <div class="star-row" id="sr">${[1,2,3,4,5].map(i=>`<span class="star-inp${i<=newRating?' on':''}" onclick="setRating(${i})" data-v="${i}">★</span>`).join('')}</div></div>
+      <button class="btn-primary" onclick="addProv()">➕ Provider Add Cheyyandi</button>
+    </div>`;
+}
+function pickEmoji(e,el){selEmoji=e;document.querySelectorAll('#eg .emoji-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function setRating(v){newRating=v;document.querySelectorAll('#sr .star-inp').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.v)<=v));}
+function addProv(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim().replace(/\D/g,'');
+  if(!name||phone.length<10){toast('❗ Name & valid phone required');return;}
+  PROVS=[...PROVS,{id:uid(),name,skill:document.getElementById('f-skill').value.trim()||'Service Provider',emoji:selEmoji,cat:document.getElementById('f-cat').value,phone,dist:document.getElementById('f-dist').value.trim()||'1.0 km',jobs:parseInt(document.getElementById('f-jobs').value)||0,rating:newRating,reviews:[]}];
+  setProvs(PROVS);toast(`✅ ${name} add ayyindi!`);renderAddProvForm();renderHome();
+}
+function renderProvList(){
+  if(!PROVS.length){document.getElementById('adm-body').innerHTML=`<div class="empty"><div class="empty-icon">👥</div><div class="empty-t">Providers leeru</div></div>`;return;}
+  document.getElementById('adm-body').innerHTML=PROVS.map(p=>{
+    const c=catDef(p.cat);
+    return`<div class="adm-prov">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="adm-pav" style="background:${c.bg}">${p.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:800;color:#1A1A2E">${p.name}</div>
+          <div style="font-size:11px;color:#E8650A;font-weight:700">${p.skill}</div>
+          <div style="font-size:11px;color:#999;font-weight:700">📞 ${p.phone} · ★${p.rating} · ${p.jobs} jobs</div>
+        </div>
+        <div class="adm-actions">
+          <button class="edit-btn" onclick="editProv('${p.id}')">✏️</button>
+          <button class="del-btn" onclick="delProv('${p.id}','${p.name}')">🗑️</button>
+        </div>
+      </div>
+      <div class="qb-row">
+        <button class="qb-wa" onclick="qWA('${p.phone}','${p.name}')">💬 WA</button>
+        <button class="qb-call" onclick="qCall('${p.phone}')">📞 Call</button>
+        <button style="flex:1;background:#E6F7FF;color:#185FA5;border:1.5px solid #185FA5;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit" onclick="addJobAdmin('${p.id}')">+1 Job ✓</button>
+      </div></div>`;
+  }).join('');
+}
+function qWA(ph,nm){const msg=encodeURIComponent(`Namasthe ${nm}! LocalLink nundi contact chestaanu.`);window.open(`https://wa.me/91${ph.replace(/\D/g,'')}?text=${msg}`,'_blank');}
+function qCall(ph){window.location.href=`tel:+91${ph.replace(/\D/g,'')}`;}
+function addJobAdmin(id){const idx=PROVS.findIndex(p=>p.id===id);if(idx<0)return;PROVS[idx].jobs++;setProvs(PROVS);toast('✅ Job +1!');renderProvList();}
+function delProv(id,name){if(!confirm(`"${name}" delete cheyyalantara?`))return;PROVS=PROVS.filter(p=>p.id!==id);setProvs(PROVS);toast(`🗑️ ${name} deleted`);renderProvList();}
+function editProv(id){
+  const p=PROVS.find(x=>x.id===id);if(!p)return;
+  openModal('✏️ Provider Edit',`
+    <div class="form-row"><label class="form-label">Name</label><input class="form-input" id="ep-name" value="${p.name}"/></div>
+    <div class="form-row"><label class="form-label">Skill</label><input class="form-input" id="ep-skill" value="${p.skill}"/></div>
+    <div class="form-row"><label class="form-label">Phone</label><input class="form-input" id="ep-phone" type="tel" value="${p.phone}" maxlength="10"/></div>
+    <div class="form-row"><label class="form-label">Distance</label><input class="form-input" id="ep-dist" value="${p.dist}"/></div>
+    <div class="form-row"><label class="form-label">Jobs Done</label><input class="form-input" id="ep-jobs" type="number" value="${p.jobs}"/></div>
+    <button class="btn-green" onclick="saveProvEdit('${id}')">💾 Save Cheyyandi</button>
+    <button onclick="closeModal()" style="width:100%;padding:12px;border:none;background:transparent;color:#999;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer;margin-top:6px">Cancel</button>`);
+}
+function saveProvEdit(id){
+  const name=document.getElementById('ep-name').value.trim();
+  const phone=document.getElementById('ep-phone').value.trim().replace(/\D/g,'');
+  if(!name||phone.length<10){toast('❗ Valid details required');return;}
+  PROVS=PROVS.map(p=>p.id!==id?p:{...p,name,skill:document.getElementById('ep-skill').value.trim(),phone,dist:document.getElementById('ep-dist').value.trim(),jobs:parseInt(document.getElementById('ep-jobs').value)||0});
+  setProvs(PROVS);closeModal();toast('✅ Updated!');renderProvList();
+}
+function renderAdmAnalytics(){
+  const total=PROVS.reduce((s,p)=>s+p.jobs,0);
+  document.getElementById('adm-body').innerHTML=`
+    <div class="form-card">
+      <div class="form-title">📊 Overview</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="sb"><div class="sn">${total}</div><div class="sl">Total Jobs</div></div>
+        <div class="sb"><div class="sn">${PROVS.length}</div><div class="sl">Providers</div></div>
+        <div class="sb"><div class="sn">${CATS.length}</div><div class="sl">Categories</div></div>
+        <div class="sb"><div class="sn">${PROVS.filter(p=>p.rating>=4.5).length}</div><div class="sl">Top Rated</div></div>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-title">🏆 Provider Rankings</div>
+      ${[...PROVS].sort((a,b)=>b.jobs-a.jobs).map((p,i)=>{
+        const c=catDef(p.cat);const pct=Math.round((p.jobs/Math.max(...PROVS.map(x=>x.jobs),1))*100);
+        return`<div style="display:flex;align-items:center;gap:9px;padding:9px 10px;background:#F7F4EF;border-radius:10px;margin-bottom:7px">
+          <span style="font-size:13px;font-weight:900;color:#E8650A;width:16px">${i+1}</span>
+          <span style="font-size:18px">${p.emoji}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:800;color:#1A1A2E">${p.name}</div>
+            <div style="height:5px;background:#EEE;border-radius:99px;margin-top:4px"><div style="height:100%;width:${pct}%;background:#E8650A;border-radius:99px"></div></div>
+          </div>
+          <span style="background:#FFF0E6;color:#E8650A;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800">${p.jobs}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function renderCatAdmin(){
+  document.getElementById('adm-body').innerHTML=`
+    <div class="form-card">
+      <div class="form-title">➕ Kotha Category</div>
+      <div class="form-row"><label class="form-label">Name *</label><input class="form-input" id="c-name" placeholder="Example: Tailoring, Gym..."/></div>
+      <div class="form-row"><label class="form-label">Emoji</label>
+        <div class="emoji-grid" id="ceg">${EMOJIS.map(e=>`<div class="emoji-opt" onclick="pickCatE('${e}',this)">${e}</div>`).join('')}</div></div>
+      <button class="btn-primary" onclick="addCat()">➕ Category Add Cheyyandi</button>
+    </div>
+    <div class="form-card">
+      <div class="form-title">📂 All Categories</div>
+      ${CATS.map(c=>`<div style="display:flex;align-items:center;gap:9px;padding:9px 10px;background:#F7F4EF;border-radius:10px;margin-bottom:7px">
+        <div style="width:40px;height:40px;border-radius:11px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:20px">${c.emoji}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:800;color:#1A1A2E">${c.title}</div>
+        <div style="font-size:11px;color:#E8650A;font-weight:700">${PROVS.filter(p=>p.cat===c.key).length} providers</div></div>
+        ${c.custom?`<button class="del-btn" onclick="delCat('${c.key}')">🗑️</button>`:''}
+      </div>`).join('')}
+    </div>`;
+}
+let selCatE='🔧';
+function pickCatE(e,el){selCatE=e;document.querySelectorAll('#ceg .emoji-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function addCat(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name){toast('❗ Name required');return;}
+  CATS=[...CATS,{key:'c'+Date.now(),title:name,emoji:selCatE||'📦',bg:'#F0E6FF',custom:true}];
+  setCats(CATS);toast(`✅ "${name}" added!`);renderCatAdmin();
+}
+function delCat(key){if(!confirm('Delete cheyyalantara?'))return;CATS=CATS.filter(c=>c.key!==key);setCats(CATS);toast('🗑️ Deleted');renderCatAdmin();}
+function renderAdmSettings(){
+  const pins=getAdminPins();
+  document.getElementById('adm-body').innerHTML=`
+    <div class="form-card">
+      <div class="form-title">🔐 PIN Management</div>
+      <div class="form-row"><label class="form-label">Super Admin PIN</label>
+        <input class="form-input" id="s-pin" value="${pins.super}" maxlength="4" type="number"/></div>
+      <button class="btn-primary" onclick="saveSupPin()">💾 PIN Change Cheyyandi</button>
+      <div style="margin-top:14px;border-top:.5px solid #EEE;padding-top:12px">
+        <div class="form-label" style="margin-bottom:9px">👥 Admin Access Share</div>
+        ${pins.admins.map((a,i)=>`<div style="display:flex;align-items:center;gap:8px;background:#F7F4EF;border-radius:10px;padding:9px 12px;margin-bottom:7px">
+          <span style="font-size:13px;font-weight:800;flex:1">${a.name}</span>
+          <span style="font-family:monospace;font-size:13px;font-weight:700;color:#E8650A;background:#FFF0E6;padding:4px 10px;border-radius:8px">${a.pin}</span>
+          <button onclick="delAdm(${i})" class="del-btn">🗑️</button></div>`).join('')}
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input class="form-input" id="na-name" placeholder="Admin name" style="flex:1"/>
+          <input class="form-input" id="na-pin" placeholder="PIN" maxlength="4" type="number" style="width:85px"/>
+        </div>
+        <button class="btn-green" onclick="addAdm()">➕ Admin Add Cheyyandi</button>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-title">🔗 App URL</div>
+      <div style="background:#F7F4EF;border-radius:10px;padding:11px;font-size:12px;font-weight:700;color:#666;word-break:break-all;margin-bottom:10px">${window.location.href}</div>
+      <button class="btn-blue" onclick="navigator.clipboard?.writeText(window.location.href).then(()=>toast('✅ Copied!'))">📋 URL Copy Cheyyandi</button>
+      <button class="btn-green" onclick="shareWA()" style="margin-top:8px">💬 WhatsApp Share</button>
+    </div>`;
+}
+function saveSupPin(){const p=document.getElementById('s-pin').value.trim();if(p.length!==4||isNaN(p)){toast('❗ 4-digit PIN');return;}const pins=getAdminPins();pins.super=p;setAdminPins(pins);toast('✅ PIN updated!');}
+function addAdm(){const name=document.getElementById('na-name').value.trim();const pin=document.getElementById('na-pin').value.trim();if(!name||pin.length!==4||isNaN(pin)){toast('❗ Name & 4-digit PIN');return;}const pins=getAdminPins();if(pins.admins.some(a=>a.pin===pin)){toast('❗ PIN already used');return;}pins.admins.push({name,pin});setAdminPins(pins);toast(`✅ ${name} added!`);renderAdmSettings();}
+function delAdm(i){const pins=getAdminPins();pins.admins.splice(i,1);setAdminPins(pins);toast('🗑️ Removed');renderAdmSettings();}
+function shareWA(){const msg=encodeURIComponent(`LocalLink App:\n${window.location.href}`);window.open(`https://wa.me/?text=${msg}`,'_blank');}
+
+// ══════════════════════════════════════════════════════
+//  FUND MANAGER — PIN
+// ══════════════════════════════════════════════════════
+let fPinBuf='';
+function openFund(){
+  go('s-fund');
+  if(!isFundOpen){document.getElementById('fund-login').classList.remove('hidden');fPinBuf='';updateFPinDots();}
+  else{renderFundTab();updateFundHeader();}
+}
+function fPinKey(k){
+  if(k==='del')fPinBuf=fPinBuf.slice(0,-1);
+  else if(k==='clr')fPinBuf='';
+  else if(fPinBuf.length<4)fPinBuf+=k;
+  updateFPinDots();
+  if(fPinBuf.length===4)setTimeout(checkFPin,150);
+}
+function updateFPinDots(){
+  for(let i=0;i<4;i++){const d=document.getElementById('fpd'+i);if(d)d.className='pin-dot'+(i<fPinBuf.length?' filled':'');}
+}
+function checkFPin(){
+  const cfg=getFundSettings();
+  const adminPins=getAdminPins();
+  if(fPinBuf===cfg.fundPin||fPinBuf===adminPins.super||adminPins.admins.some(a=>a.pin===fPinBuf)){
+    isFundOpen=true;document.getElementById('fund-login').classList.add('hidden');
+    document.getElementById('fund-group-name').textContent=cfg.groupName;
+    renderFundTab();updateFundHeader();
+  }else{
+    document.getElementById('fund-pin-err').textContent='❌ Wrong PIN';
+    fPinBuf='';updateFPinDots();
+    setTimeout(()=>{const e=document.getElementById('fund-pin-err');if(e)e.textContent='';},2000);
+  }
+}
+function fundLogout(){isFundOpen=false;fPinBuf='';document.getElementById('fund-login').classList.remove('hidden');updateFPinDots();go('s-home');setNav('nav-home');}
+
+function updateFundHeader(){
+  const members=getMembers();
+  const payments=getPayments();
+  const expenses=getExpenses();
+  const cfg=getFundSettings();
+  const mKey=`${curFundYear}-${curFundMonth}`;
+  const paid=payments.filter(p=>p.monthKey===mKey&&p.paid).length;
+  const unpaid=members.length-paid;
+  const totalCollected=payments.filter(p=>p.paid).reduce((s,p)=>s+p.amount,0);
+  const totalSpent=expenses.reduce((s,e)=>s+e.amount,0);
+  const balance=totalCollected-totalSpent;
+  document.getElementById('hdr-balance').textContent=fmt(balance);
+  document.getElementById('hdr-paid').textContent=paid;
+  document.getElementById('hdr-unpaid').textContent=unpaid;
+}
+
+// ══════════════════════════════════════════════════════
+//  FUND TABS
+// ══════════════════════════════════════════════════════
+function showFundTab(idx,el){
+  curFundTab=idx;
+  document.querySelectorAll('.fund-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');renderFundTab();
+}
+function renderFundTab(){
+  if(curFundTab===0)renderFundDashboard();
+  else if(curFundTab===1)renderFundMembers();
+  else if(curFundTab===2)renderFundPayments();
+  else if(curFundTab===3)renderFundExpenses();
+  else renderFundSettings();
+}
+
+// ── FUND DASHBOARD ────────────────────────────────────
+function renderFundDashboard(){
+  const members=getMembers();
+  const payments=getPayments();
+  const expenses=getExpenses();
+  const cfg=getFundSettings();
+  const mKey=`${curFundYear}-${curFundMonth}`;
+  const paidThisMonth=payments.filter(p=>p.monthKey===mKey&&p.paid);
+  const collectedThisMonth=paidThisMonth.reduce((s,p)=>s+p.amount,0);
+  const totalCollected=payments.filter(p=>p.paid).reduce((s,p)=>s+p.amount,0);
+  const totalSpent=expenses.reduce((s,e)=>s+e.amount,0);
+  const balance=totalCollected-totalSpent;
+  const unpaidCount=members.length-paidThisMonth.length;
+  const collectionRate=members.length?Math.round((paidThisMonth.length/members.length)*100):0;
+
+  // Monthly history (last 6 months)
+  const monthHistory=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(curFundYear,curFundMonth-i,1);
+    const mk=`${d.getFullYear()}-${d.getMonth()}`;
+    const mc=payments.filter(p=>p.monthKey===mk&&p.paid).reduce((s,p)=>s+p.amount,0);
+    const mc_cnt=payments.filter(p=>p.monthKey===mk&&p.paid).length;
+    monthHistory.push({label:MONTH_SHORT[d.getMonth()],amount:mc,count:mc_cnt,key:mk});
+  }
+  const maxAmt=Math.max(...monthHistory.map(m=>m.amount),1);
+
+  document.getElementById('fund-body').innerHTML=`
+    <!-- OVERVIEW STATS -->
+    <div class="fund-stats">
+      <div class="fstat green">
+        <div class="fstat-num">${fmt(balance)}</div>
+        <div class="fstat-lbl">Current Balance</div>
+        <div class="fstat-sub">Total: ${fmt(totalCollected)}</div>
+      </div>
+      <div class="fstat orange">
+        <div class="fstat-num">${fmt(collectedThisMonth)}</div>
+        <div class="fstat-lbl">This Month</div>
+        <div class="fstat-sub">${MONTH_SHORT[curFundMonth]} ${curFundYear}</div>
+      </div>
+      <div class="fstat blue">
+        <div class="fstat-num">${paidThisMonth.length}/${members.length}</div>
+        <div class="fstat-lbl">Paid Members</div>
+        <div class="fstat-sub">${collectionRate}% collection</div>
+      </div>
+      <div class="fstat red">
+        <div class="fstat-num">${fmt(totalSpent)}</div>
+        <div class="fstat-lbl">Total Spent</div>
+        <div class="fstat-sub">${expenses.length} expenses</div>
+      </div>
+    </div>
+
+    <!-- COLLECTION RATE -->
+    <div class="form-card" style="margin:0 14px 12px">
+      <div class="form-title">${MONTHS[curFundMonth]} Collection Rate</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px;color:#999;font-weight:700">${paidThisMonth.length} paid · ${unpaidCount} pending</span>
+        <span style="font-size:14px;font-weight:900;color:#0F6E56">${collectionRate}%</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${collectionRate}%"></div></div>
+      ${unpaidCount>0?`<button onclick="remindAllUnpaid()" style="width:100%;background:#E8FFF2;color:#0F6E56;border:1.5px solid #0F6E56;border-radius:11px;padding:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:11px">💬 Anni Unpaid Members ki Reminder Pampinchi</button>`:'<div style="text-align:center;padding:10px;font-size:13px;font-weight:800;color:#0F6E56;margin-top:8px">🎉 Andaru pay chesaru!</div>'}
+    </div>
+
+    <!-- MONTHLY TREND -->
+    <div class="form-card" style="margin:0 14px 12px">
+      <div class="form-title">📈 Monthly Collection Trend</div>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:8px">
+        ${monthHistory.map(m=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+            <div style="width:100%;background:${m.amount>0?'#1D9E75':'#EEE'};border-radius:5px 5px 0 0;height:${m.amount>0?Math.max(Math.round((m.amount/maxAmt)*60),8):8}px"></div>
+            <span style="font-size:9px;font-weight:800;color:#999">${m.label}</span>
+          </div>`).join('')}
+      </div>
+      ${monthHistory.map(m=>`<div class="month-row">
+        <div class="month-dot" style="background:${m.amount>0?'#1D9E75':'#EEE'}"></div>
+        <span class="month-name">${m.label} ${m.amount>0?m.label:''}</span>
+        <div style="text-align:right"><div class="month-amt">${fmt(m.amount)}</div><div class="month-cnt">${m.count} members</div></div>
+      </div>`).join('')}
+    </div>
+
+    <!-- RECENT EXPENSES -->
+    <div class="form-card" style="margin:0 14px 12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="form-title" style="margin:0">🧾 Recent Expenses</div>
+        <button onclick="showFundTab(3,document.querySelectorAll('.fund-tab')[3])" style="font-size:11px;color:#0F6E56;font-weight:800;border:none;background:none;cursor:pointer;font-family:inherit">Anni →</button>
+      </div>
+      ${expenses.slice(-3).reverse().map(e=>`<div class="exp-card">
+        <div class="exp-icon">${e.catEmoji||'💸'}</div>
+        <div style="flex:1"><div class="exp-name">${e.desc}</div><div class="exp-cat">${e.cat}</div><div class="exp-date">${e.date}</div></div>
+        <div class="exp-amt">-${fmt(e.amount)}</div>
+      </div>`).join('') || '<div style="color:#BBB;text-align:center;padding:10px;font-size:12px">Inka expenses leeru</div>'}
+    </div>
+    <div style="height:12px"></div>`;
+}
+
+// ── FUND MEMBERS ──────────────────────────────────────
+function renderFundMembers(){
+  const members=getMembers();
+  const payments=getPayments();
+  const mKey=`${curFundYear}-${curFundMonth}`;
+
+  document.getElementById('fund-body').innerHTML=`
+    <!-- ADD MEMBER -->
+    <div class="form-card" style="margin:14px 14px 0">
+      <div class="form-title">➕ Kotha Member Add Cheyyandi</div>
+      <div style="display:flex;gap:8px">
+        <input class="form-input" id="m-name" placeholder="Member name *" style="flex:2"/>
+        <input class="form-input" id="m-phone" placeholder="Phone" type="tel" maxlength="10" style="flex:1.5"/>
+      </div>
+      <button class="btn-green" style="margin-top:8px" onclick="addMember()">➕ Add Member</button>
+    </div>
+
+    <!-- MONTH SELECTOR -->
+    <div style="padding:12px 14px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:14px;font-weight:800;color:#1A1A2E">Payment Status — ${MONTHS[curFundMonth]} ${curFundYear}</span>
+        <div style="display:flex;gap:6px">
+          <button onclick="changeMonth(-1)" style="width:30px;height:30px;border-radius:8px;background:#F7F4EF;border:none;cursor:pointer;font-size:14px">◀</button>
+          <button onclick="changeMonth(1)" style="width:30px;height:30px;border-radius:8px;background:#F7F4EF;border:none;cursor:pointer;font-size:14px">▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER -->
+    <div style="display:flex;gap:7px;padding:0 14px 10px;overflow-x:auto">
+      <button class="month-chip on" id="f-all" onclick="filterMembers('all',this)">Anni (${members.length})</button>
+      <button class="month-chip" id="f-paid" onclick="filterMembers('paid',this)">✅ Paid (${payments.filter(p=>p.monthKey===mKey&&p.paid).length})</button>
+      <button class="month-chip" id="f-unpaid" onclick="filterMembers('unpaid',this)">❌ Unpaid (${members.length-payments.filter(p=>p.monthKey===mKey&&p.paid).length})</button>
+    </div>
+
+    <div style="padding:0 14px" id="members-list">
+      ${renderMembersList('all',members,payments,mKey)}
+    </div>
+    <div style="height:12px"></div>`;
+}
+function renderMembersList(filter,members,payments,mKey){
+  if(!members.length)return`<div class="empty"><div class="empty-icon">👥</div><div class="empty-t">Inka members leeru</div><div class="empty-s">Paika add cheyyandi</div></div>`;
+  const cfg=getFundSettings();
+  return members.filter(m=>{
+    const isPaid=payments.some(p=>p.memberId===m.id&&p.monthKey===mKey&&p.paid);
+    if(filter==='paid')return isPaid;
+    if(filter==='unpaid')return !isPaid;
+    return true;
+  }).map((m,i)=>{
+    const isPaid=payments.some(p=>p.memberId===m.id&&p.monthKey===mKey&&p.paid);
+    const pRec=payments.find(p=>p.memberId===m.id&&p.monthKey===mKey&&p.paid);
+    const avatarColor=AVATAR_COLORS[i%AVATAR_COLORS.length];
+    const initials=m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return`<div class="mem-card">
+      <div class="mem-avatar" style="background:${avatarColor}">${initials}</div>
+      <div style="flex:1;min-width:0">
+        <div class="mem-name">${m.name}</div>
+        <div class="mem-phone">${m.phone||'No phone'}</div>
+        <div class="mem-status">
+          ${isPaid?`<span class="paid-badge">✅ Paid ${pRec?'· '+fmt(pRec.amount):''}</span>`:`<span class="unpaid-badge">❌ Unpaid</span>`}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+        ${isPaid
+          ?`<button class="unpay-btn" onclick="togglePay('${m.id}','${mKey}',false)">↩ Unpay</button>`
+          :`<button class="pay-btn" onclick="payMember('${m.id}','${mKey}')">✅ Mark Paid</button>
+            ${m.phone?`<button class="remind-btn" onclick="sendReminder('${m.id}')">💬 Remind</button>`:''}`
+        }
+        <button class="del-btn" onclick="delMember('${m.id}','${m.name}')" style="width:100%;border-radius:8px">🗑️</button>
+      </div>
+    </div>`;
+  }).join('') || `<div class="empty"><div class="empty-icon">🎉</div><div class="empty-t">No members here</div></div>`;
+}
+let currentMFilter='all';
+function filterMembers(f,el){
+  currentMFilter=f;
+  document.querySelectorAll('#fund-body .month-chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const members=getMembers();const payments=getPayments();
+  const mKey=`${curFundYear}-${curFundMonth}`;
+  document.getElementById('members-list').innerHTML=renderMembersList(f,members,payments,mKey);
+}
+function addMember(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){toast('❗ Name required');return;}
+  const members=getMembers();
+  members.push({id:uid(),name,phone:document.getElementById('m-phone').value.trim().replace(/\D/g,'')});
+  setMembers(members);toast(`✅ ${name} add ayyindi!`);
+  renderFundMembers();updateFundHeader();
+}
+function delMember(id,name){
+  if(!confirm(`"${name}" delete cheyyalantara?`))return;
+  setMembers(getMembers().filter(m=>m.id!==id));
+  setPayments(getPayments().filter(p=>p.memberId!==id));
+  toast(`🗑️ ${name} deleted`);renderFundMembers();updateFundHeader();
+}
+function payMember(memberId,mKey){
+  const cfg=getFundSettings();
+  const payments=getPayments();
+  const existing=payments.find(p=>p.memberId===memberId&&p.monthKey===mKey);
+  if(existing){existing.paid=true;existing.paidDate=new Date().toLocaleDateString('en-IN');}
+  else{payments.push({id:uid(),memberId,monthKey:mKey,amount:cfg.monthlyAmount,paid:true,paidDate:new Date().toLocaleDateString('en-IN')});}
+  setPayments(payments);toast('✅ Payment marked!');
+  renderFundMembers();updateFundHeader();
+}
+function togglePay(memberId,mKey,paid){
+  const payments=getPayments();
+  const p=payments.find(x=>x.memberId===memberId&&x.monthKey===mKey);
+  if(p)p.paid=paid;
+  setPayments(payments);toast(paid?'✅ Marked paid':'↩ Unmarked');
+  renderFundMembers();updateFundHeader();
+}
+function changeMonth(dir){
+  curFundMonth+=dir;
+  if(curFundMonth<0){curFundMonth=11;curFundYear--;}
+  if(curFundMonth>11){curFundMonth=0;curFundYear++;}
+  renderFundMembers();updateFundHeader();
+}
+function sendReminder(memberId){
+  const m=getMembers().find(x=>x.id===memberId);if(!m||!m.phone)return;
+  const cfg=getFundSettings();
+  const msg=encodeURIComponent(`Namasthe ${m.name}! 🙏\n${cfg.groupName} fund ${MONTHS[curFundMonth]} ${curFundYear} payment (${fmt(cfg.monthlyAmount)}) cheyyadam pending ga undi.\nPlease cheyagalara? 🙏`);
+  window.open(`https://wa.me/91${m.phone}?text=${msg}`,'_blank');
+}
+function remindAllUnpaid(){
+  const members=getMembers();const payments=getPayments();const cfg=getFundSettings();
+  const mKey=`${curFundYear}-${curFundMonth}`;
+  const unpaid=members.filter(m=>!payments.some(p=>p.memberId===m.id&&p.monthKey===mKey&&p.paid)&&m.phone);
+  if(!unpaid.length){toast('Andaru pay chesaru!');return;}
+  const msg=encodeURIComponent(`Namasthe! 🙏\n${cfg.groupName} fund ${MONTHS[curFundMonth]} ${curFundYear} payment (${fmt(cfg.monthlyAmount)}) pending ga undi.\nPlease cheyagalara? 🙏`);
+  window.open(`https://wa.me/${unpaid[0].phone?'91'+unpaid[0].phone:''}?text=${msg}`,'_blank');
+  toast(`💬 ${unpaid.length} members ki reminder pampindam!`);
+}
+
+// ── FUND PAYMENTS (Month View) ────────────────────────
+function renderFundPayments(){
+  const members=getMembers();const payments=getPayments();const cfg=getFundSettings();
+
+  // Get unique months from payments + current
+  const monthKeys=new Set([`${curFundYear}-${curFundMonth}`]);
+  payments.forEach(p=>monthKeys.add(p.monthKey));
+  const sortedMonths=[...monthKeys].sort().reverse();
+
+  document.getElementById('fund-body').innerHTML=`
+    <div style="padding:14px 14px 0">
+      <div class="form-title">📅 Month-wise Payment Summary</div>
+    </div>
+    ${sortedMonths.map(mk=>{
+      const[yr,mo]=mk.split('-').map(Number);
+      const paid=payments.filter(p=>p.monthKey===mk&&p.paid);
+      const collected=paid.reduce((s,p)=>s+p.amount,0);
+      const rate=members.length?Math.round((paid.length/members.length)*100):0;
+      return`<div class="form-card" style="margin:8px 14px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#1A1A2E">${MONTHS[mo]} ${yr}</div>
+            <div style="font-size:11px;color:#999;font-weight:700">${paid.length}/${members.length} members · ${rate}% collection</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:16px;font-weight:900;color:#0F6E56">${fmt(collected)}</div>
+            <div style="font-size:10px;color:#999;font-weight:700">collected</div>
+          </div>
+        </div>
+        <div class="prog-wrap"><div class="prog-fill" style="width:${rate}%"></div></div>
+        <div style="display:flex;gap:5px;margin-top:9px;flex-wrap:wrap">
+          ${members.map(m=>{
+            const isPaid=paid.some(p=>p.memberId===m.id);
+            const initials=m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+            return`<div style="width:32px;height:32px;border-radius:50%;background:${isPaid?'#0F6E56':'#EEE'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:${isPaid?'#fff':'#999'}" title="${m.name}">${initials}</div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="height:12px"></div>`;
+}
+
+// ── FUND EXPENSES ─────────────────────────────────────
+function renderFundExpenses(){
+  const expenses=getExpenses();
+  const totalSpent=expenses.reduce((s,e)=>s+e.amount,0);
+  const catTotals={};
+  expenses.forEach(e=>{catTotals[e.cat]=(catTotals[e.cat]||0)+e.amount;});
+  const catEmojis={'Food & Catering':'🍱','Venue & Hall':'🏛️','Decoration':'🎨','Transport':'🚗','Utilities':'💡','Maintenance':'🔧','Emergency':'🚨','Medical':'🏥','Event':'🎉','Other':'💸'};
+
+  document.getElementById('fund-body').innerHTML=`
+    <!-- ADD EXPENSE -->
+    <div class="form-card" style="margin:14px 14px 0">
+      <div class="form-title">🧾 Kotha Expense Add Cheyyandi</div>
+      <div class="form-row"><label class="form-label">Description *</label><input class="form-input" id="e-desc" placeholder="Example: Hall booking, Food items..."/></div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label class="form-label">Amount (₹) *</label><input class="form-input" id="e-amt" type="number" placeholder="500"/></div>
+        <div style="flex:1"><label class="form-label">Category</label>
+          <select class="form-select" id="e-cat">${EXPENSE_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row"><label class="form-label">Date</label><input class="form-input" id="e-date" type="date" value="${new Date().toISOString().split('T')[0]}"/></div>
+      <button class="btn-primary" onclick="addExpense()">➕ Expense Add Cheyyandi</button>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="form-card" style="margin:10px 14px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="form-title" style="margin:0">📊 Category Breakdown</div>
+        <div style="font-size:16px;font-weight:900;color:#C0392B">${fmt(totalSpent)}</div>
+      </div>
+      ${Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+          <span style="font-size:18px">${catEmojis[cat]||'💸'}</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+              <span style="font-size:12px;font-weight:800;color:#1A1A2E">${cat}</span>
+              <span style="font-size:12px;font-weight:800;color:#C0392B">${fmt(amt)}</span>
+            </div>
+            <div class="prog-wrap"><div style="height:100%;width:${Math.round((amt/totalSpent)*100)}%;background:#C0392B;border-radius:99px"></div></div>
+          </div>
+        </div>`).join('')||'<div style="color:#BBB;text-align:center;font-size:12px;padding:8px">Inka expenses leeru</div>'}
+    </div>
+
+    <!-- EXPENSE LIST -->
+    <div style="padding:10px 14px 0">
+      <div class="form-title">📋 All Expenses</div>
+      ${expenses.slice().reverse().map(e=>`<div class="exp-card">
+        <div class="exp-icon">${catEmojis[e.cat]||'💸'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="exp-name">${e.desc}</div>
+          <div class="exp-cat">${e.cat}</div>
+          <div class="exp-date">${e.date}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="exp-amt">${fmt(e.amount)}</div>
+          <button class="del-btn" onclick="delExpense('${e.id}')" style="margin-top:5px;margin-left:auto">🗑️</button>
+        </div>
+      </div>`).join('') || '<div class="empty"><div class="empty-icon">🧾</div><div class="empty-t">Inka expenses leeru</div></div>'}
+    </div>
+    <div style="height:12px"></div>`;
+}
+function addExpense(){
+  const desc=document.getElementById('e-desc').value.trim();
+  const amt=parseFloat(document.getElementById('e-amt').value);
+  if(!desc||!amt||amt<=0){toast('❗ Description & amount required');return;}
+  const cat=document.getElementById('e-cat').value;
+  const catEmojis={'Food & Catering':'🍱','Venue & Hall':'🏛️','Decoration':'🎨','Transport':'🚗','Utilities':'💡','Maintenance':'🔧','Emergency':'🚨','Medical':'🏥','Event':'🎉','Other':'💸'};
+  const expenses=getExpenses();
+  expenses.push({id:uid(),desc,amount:amt,cat,catEmoji:catEmojis[cat]||'💸',date:document.getElementById('e-date').value});
+  setExpenses(expenses);toast(`✅ Expense added — ${fmt(amt)}`);
+  renderFundExpenses();updateFundHeader();
+}
+function delExpense(id){if(!confirm('Delete cheyyalantara?'))return;setExpenses(getExpenses().filter(e=>e.id!==id));toast('🗑️ Deleted');renderFundExpenses();updateFundHeader();}
+
+// ── FUND SETTINGS ─────────────────────────────────────
+function renderFundSettings(){
+  const cfg=getFundSettings();
+  const members=getMembers();
+  const payments=getPayments();
+  const expenses=getExpenses();
+  const totalCollected=payments.filter(p=>p.paid).reduce((s,p)=>s+p.amount,0);
+  const totalSpent=expenses.reduce((s,e)=>s+e.amount,0);
+
+  document.getElementById('fund-body').innerHTML=`
+    <div class="form-card" style="margin-top:14px">
+      <div class="form-title">⚙️ Fund Settings</div>
+      <div class="form-row"><label class="form-label">Group Name</label><input class="form-input" id="fs-name" value="${cfg.groupName}"/></div>
+      <div class="form-row"><label class="form-label">Monthly Due Amount (₹)</label><input class="form-input" id="fs-amt" type="number" value="${cfg.monthlyAmount}"/></div>
+      <div class="form-row"><label class="form-label">Fund Manager PIN</label><input class="form-input" id="fs-pin" value="${cfg.fundPin}" maxlength="4" type="number"/></div>
+      <button class="btn-green" onclick="saveFundSettings()">💾 Settings Save Cheyyandi</button>
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">📊 Overall Summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div class="sb"><div class="sn" style="color:#0F6E56">${members.length}</div><div class="sl">Total Members</div></div>
+        <div class="sb"><div class="sn">${fmt(totalCollected)}</div><div class="sl">Total Collected</div></div>
+        <div class="sb"><div class="sn" style="color:#C0392B">${fmt(totalSpent)}</div><div class="sl">Total Spent</div></div>
+        <div class="sb"><div class="sn" style="color:#185FA5">${fmt(totalCollected-totalSpent)}</div><div class="sl">Balance</div></div>
+      </div>
+    </div>
+
+    <div class="form-card" style="border:1.5px solid #FFD5D5">
+      <div class="form-title" style="color:#C0392B">⚠️ Data Reset</div>
+      <button onclick="resetFund()" style="width:100%;background:#FFF0F0;color:#C0392B;border:1.5px solid #E74C3C;border-radius:11px;padding:12px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">
+        🗑️ Anni Fund Data Delete Cheyyandi
+      </button>
+    </div>
+    <div style="height:12px"></div>`;
+}
+function saveFundSettings(){
+  const cfg=getFundSettings();
+  const pin=document.getElementById('fs-pin').value.trim();
+  if(pin.length!==4||isNaN(pin)){toast('❗ 4-digit PIN required');return;}
+  cfg.groupName=document.getElementById('fs-name').value.trim()||'Group Fund';
+  cfg.monthlyAmount=parseFloat(document.getElementById('fs-amt').value)||100;
+  cfg.fundPin=pin;
+  setFundSettings(cfg);
+  document.getElementById('fund-group-name').textContent=cfg.groupName;
+  toast('✅ Settings saved!');
+}
+function resetFund(){
+  if(!confirm('Anni fund data delete avutundi!'))return;
+  localStorage.removeItem('fm_members');localStorage.removeItem('fm_payments');localStorage.removeItem('fm_expenses');
+  toast('🗑️ Fund data reset');renderFundDashboard();updateFundHeader();
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+renderHome();renderAllCats();
+</script>
+</body>
+</html>
